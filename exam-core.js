@@ -31,16 +31,25 @@
       else if (answer === question.answer) correct++;
       else wrong++;
     });
-    const total = Math.round(correct * pointsPerQuestion);
+    const total = Number((correct * pointsPerQuestion).toFixed(1));
     const percent = questions.length ? Math.round((correct / questions.length) * 100) : 0;
     return { correct, wrong, unanswered, total, percent, questionCount: questions.length, pointsPerQuestion };
+  }
+  function createAttemptStorageKey(candidateId) {
+    const value = String(candidateId || "guest").trim().toUpperCase();
+    let hash = 2166136261;
+    for (let index = 0; index < value.length; index++) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return "jamb-cbt-active-attempt:" + (hash >>> 0).toString(36);
   }
   function formatTime(seconds) {
     const safe = Math.max(0, Math.floor(Number(seconds) || 0));
     const hours = Math.floor(safe / 3600), minutes = Math.floor((safe % 3600) / 60), remainder = safe % 60;
     return [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
   }
-  const api = { createAttempt, restoreAttempt, calculateResult, formatTime };
+  const api = { createAttempt, restoreAttempt, createAttemptStorageKey, calculateResult, formatTime };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.ExamCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
