@@ -996,3 +996,14 @@ body {
     font-size: 0.8rem;
   }
 }
+
+
+/* Exam result feedback */
+.result-message {
+  max-width: 34rem;
+  margin: 0 auto 1.25rem;
+  color: var(--text-mid);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: center;
+}
