@@ -1,0 +1,29 @@
+name: Validate CBT simulator
+
+on:
+  push:
+    branches:
+      - main
+      - feature/exam-results-and-scoring-tests
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run scoring tests
+        run: npm test
+
+      - name: Check JavaScript syntax
+        run: npm run check
