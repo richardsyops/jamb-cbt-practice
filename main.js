@@ -437,7 +437,6 @@ let authMode = "login";
 let registeredUsers = [];
 
 const USERS_STORAGE_KEY = "jamb-cbt-users";
-const ATTEMPT_STORAGE_KEY = "jamb-cbt-active-attempt";
 const EXAM_DURATION_SECONDS = 7200;
 const DEMO_USER = {
   name: "DEMO CANDIDATE",
