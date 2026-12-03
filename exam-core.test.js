@@ -60,3 +60,36 @@ test("score report includes an accessible performance feedback element", () => {
   assert.match(html, /id="result-message"/);
   assert.match(html, /aria-live="polite"/);
 });
+
+test("question bank contains 60 questions with 15 per subject and four options each", () => {
+  const source = fs.readFileSync("main.js", "utf8");
+  const subjects = [...source.matchAll(/\{\s*subject:\s*(\d+),/g)].map(match => Number(match[1]));
+  assert.equal(subjects.length, 60);
+  for (let subject = 0; subject < 4; subject++) {
+    assert.equal(subjects.filter(value => value === subject).length, 15);
+  }
+  assert.equal((source.match(/options:\s*\[/g) || []).length, 60);
+  assert.equal((source.match(/answer:\s*[0-3]\s*,/g) || []).length, 60);
+  assert.doesNotMatch(source, /answer:\s*[4-9]/);
+});
+
+test("attempt creation rejects invalid durations and question counts", () => {
+  assert.throws(() => createAttempt(0, 60), TypeError);
+  assert.throws(() => createAttempt(3, 0), TypeError);
+  assert.throws(() => calculateResult([], [0]), TypeError);
+});
+
+test("offline app shell references existing local files", () => {
+  const serviceWorker = fs.readFileSync("sw.js", "utf8");
+  const assets = [...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map(match => match[1]);
+  assert.ok(assets.length >= 5);
+  for (const asset of assets) assert.ok(fs.existsSync(asset), "missing app-shell file: " + asset);
+  assert.ok(fs.existsSync("manifest.webmanifest"));
+});
+
+test("candidate and attempt persistence fail safely when browser storage is blocked", () => {
+  const source = fs.readFileSync("main.js", "utf8");
+  assert.match(source, /function saveUsers\(\)[\s\S]*?try \{/);
+  assert.match(source, /function persistAttempt\(completed = false\)[\s\S]*?try \{/);
+  assert.match(source, /window\.sessionStorage\.setItem/);
+});
