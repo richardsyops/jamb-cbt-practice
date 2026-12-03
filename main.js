@@ -463,8 +463,12 @@ function loadUsers() {
 }
 
 function saveUsers() {
-  if (typeof window !== "undefined" && window.localStorage) {
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+  try {
+    if (typeof window === "undefined") return false;
+    window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+    return true;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -619,6 +623,7 @@ function startExam() {
     currentQ = savedAttempt.currentQuestion;
     timeLeft = savedAttempt.timeLeft;
     examStarted = true;
+    reviewing = false;
     persistAttempt();
     buildGrid();
     renderQuestion();
@@ -652,7 +657,6 @@ function pad(n) {
 }
 
 function persistAttempt(completed = false) {
-  if (typeof sessionStorage === "undefined") return;
   const state = {
     version: 1,
     answers,
@@ -662,7 +666,8 @@ function persistAttempt(completed = false) {
     completed,
   };
   try {
-    sessionStorage.setItem(
+    if (typeof window === "undefined") return;
+    window.sessionStorage.setItem(
       ExamCore.createAttemptStorageKey(currentCandidate?.regNumber),
       JSON.stringify(state),
     );
@@ -739,7 +744,7 @@ function prevQuestion() {
 }
 
 function nextQuestion() {
-  if (currentQ < 59) {
+  if (currentQ < questions.length - 1) {
     currentQ++;
     persistAttempt();
     renderQuestion();
@@ -747,7 +752,8 @@ function nextQuestion() {
 }
 
 function jumpToSubject(idx) {
-  const start = [0, 15, 30, 45][idx];
+  const start = questions.findIndex(question => question.subject === idx);
+  if (start < 0) return;
   currentQ = start;
   persistAttempt();
   renderQuestion();
@@ -755,13 +761,9 @@ function jumpToSubject(idx) {
 
 function updateSubjectTabs() {
   const tabs = document.querySelectorAll(".subject-tab");
-  const subjectStarts = [0, 15, 30, 45];
+  const activeSubject = questions[currentQ]?.subject;
   tabs.forEach((tab, i) => {
-    tab.classList.toggle(
-      "active",
-      currentQ >= subjectStarts[i] &&
-        (i === 3 || currentQ < subjectStarts[i + 1]),
-    );
+    tab.classList.toggle("active", i === activeSubject);
   });
 }
 
