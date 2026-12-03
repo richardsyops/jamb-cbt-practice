@@ -14,6 +14,8 @@ A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScri
 - Answer selection, question flagging and review navigation.
 - Candidate registration and login-style screens.
 - Browser-based storage for demo candidate profiles.
+- Resumable practice attempts within the current browser tab session.
+- Installable app shell with offline caching after the first successful online load.
 
 ## Technology
 
@@ -42,7 +44,7 @@ You can also open `index.html` directly in a browser, but a local server is reco
 
 The interface includes a sample candidate account for trying the login flow. The credentials are displayed on the login screen itself.
 
-## Important limitations
+## Offline use\n\nThe service worker caches the local app shell after the first successful visit on HTTPS or localhost. Open the app once while online before trying it offline. External resources, if added later, are not guaranteed to work offline.\n\n## Important limitations
 
 - This is a practice/demo simulator, not an official JAMB examination platform.
 - Candidate records are stored in the browser's `localStorage`; this is not secure authentication and must not be used for real candidate data.
