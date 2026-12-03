@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check simulator script syntax
+        run: node --check main.js
       - name: Run exam state and scoring tests
         run: node --test exam-core.test.js
