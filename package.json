@@ -1,0 +1,12 @@
+{
+  "name": "jamb-cbt-practice",
+  "private": true,
+  "description": "Browser-based UTME practice simulator",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check main.js && node --check exam-utils.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
