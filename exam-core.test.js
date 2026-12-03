@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createAttempt, restoreAttempt, calculateResult, formatTime } = require("./exam-core.js");
+const { createAttempt, restoreAttempt, createAttemptStorageKey, calculateResult, formatTime } = require("./exam-core.js");
 
 test("creates a clean attempt with one answer slot per question", () => {
   const attempt = createAttempt(3, 7200);
@@ -39,4 +39,17 @@ test("formats timer boundaries without negative values", () => {
   assert.equal(formatTime(7200),"02:00:00");
   assert.equal(formatTime(61),"00:01:01");
   assert.equal(formatTime(-5),"00:00:00");
+});
+
+test("uses separate session keys for different candidates without exposing their IDs", () => {
+  const first = createAttemptStorageKey("21/7654321EF");
+  const second = createAttemptStorageKey("21/1234567AB");
+  assert.notEqual(first, second);
+  assert.ok(first.startsWith("jamb-cbt-active-attempt:"));
+  assert.ok(!first.includes("7654321"));
+});
+
+test("preserves half-point practice scores", () => {
+  const result = calculateResult([{ answer: 0 }], [0], 2.5);
+  assert.equal(result.total, 2.5);
 });
