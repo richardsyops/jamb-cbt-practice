@@ -875,3 +875,9 @@ loadUsers();
 setAuthMode("login");
 document.addEventListener("keydown", handleKeyboardInput);
 updateStats();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Offline support could not be enabled:", error);
+  });
+}
