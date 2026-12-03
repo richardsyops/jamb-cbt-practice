@@ -1,0 +1,50 @@
+# JAMB CBT Practice Simulator
+
+A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScript. It is a personal practice project and is **not an official JAMB product**.
+
+## Features
+
+- 60 sample questions across English Language, Mathematics, Physics and Chemistry.
+- A two-hour countdown timer.
+- Previous/next question navigation and direct question selection.
+- Answer selection, question flagging and review navigation.
+- Candidate registration and login-style screens.
+- Browser-based storage for demo candidate profiles.
+
+## Technology
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Browser `localStorage`
+
+## Run locally
+
+No package installation or build step is required.
+
+1. Clone the repository.
+2. Open a terminal in the project directory.
+3. Start a local static server:
+
+   ```bash
+   python -m http.server 8000
+   ```
+
+4. Visit [http://localhost:8000](http://localhost:8000).
+
+You can also open `index.html` directly in a browser, but a local server is recommended.
+
+## Demo login
+
+The interface includes a sample candidate account for trying the login flow. The credentials are displayed on the login screen itself.
+
+## Important limitations
+
+- This is a practice/demo simulator, not an official JAMB examination platform.
+- Candidate records are stored in the browser's `localStorage`; this is not secure authentication and must not be used for real candidate data.
+- The question set is a small sample bank. Verify every question and answer before using it for serious exam preparation.
+- There is no server-side account system or protected exam backend.
+
+## License
+
+No license has been specified in this repository. Ask the repository owner before reusing or redistributing the code.
