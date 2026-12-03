@@ -662,7 +662,13 @@ function renderQuestion() {
       if (answers[currentQ] === i) li.classList.add("selected");
     }
 
-    li.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    const letter = document.createElement("div");
+    letter.className = "opt-letter";
+    letter.textContent = letters[i];
+    const optionText = document.createElement("div");
+    optionText.className = "opt-text";
+    optionText.textContent = opt;
+    li.append(letter, optionText);
     if (!reviewing) li.onclick = () => selectAnswer(i);
     list.appendChild(li);
   });
@@ -789,12 +795,12 @@ function submitExam() {
     (a, i) => a !== null && a !== questions[i].answer,
   ).length;
   const unanswered = answers.filter((a) => a === null).length;
-  const total = Math.round(correct * 2.5);
+  const total = Math.round((correct / questions.length) * 400);
   const percent = Math.round((correct / 60) * 100);
 
   document.getElementById("result-message").textContent =
     getPerformanceMessage(percent);
-  document.getElementById("r-total").textContent = total;
+  document.getElementById("r-total").textContent = `${total} / 400`;
   document.getElementById("r-correct").textContent = correct;
   document.getElementById("r-wrong").textContent = wrong;
   document.getElementById("r-unanswered").textContent = unanswered;
