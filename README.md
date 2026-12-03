@@ -1,29 +1,26 @@
 # JAMB CBT Practice Simulator
 
-A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScript. It is a personal practice project and is **not an official JAMB product**.
+A browser-based UTME practice interface built with vanilla JavaScript, HTML and CSS. It simulates an exam session with candidate profiles stored in the current browser, timed questions, navigation, flagging and a reviewable score report.
 
-## Features
+## Practice features
 
-- 60 sample questions across English Language, Mathematics, Physics and Chemistry.
-- A two-hour countdown timer.
-- Previous/next question navigation and direct question selection.
-- Answer selection, question flagging and review navigation.
-- Candidate registration and login-style screens.
-- Browser-based storage for demo candidate profiles.
+- Candidate registration and login using browser-local demo profiles
+- 60 practice questions across English, Mathematics, Physics and Chemistry
+- 120-minute countdown with automatic submission when time expires
+- Previous/next navigation, subject jumps and a question navigator
+- Answer selection, flagged-question tracking and unanswered counts
+- Keyboard shortcuts for answer selection, navigation and flagging
+- Result breakdown with correct, wrong and unanswered totals
+- Review mode that highlights the correct option and the candidate's incorrect choice
 
-## Technology
+## Score calculation
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Browser `localStorage`
+The simulator scales the result proportionally to a **400-point practice scale** because this demo contains 60 questions. This is a learning aid, not an official JAMB scoring engine or a claim that this question set matches the current UTME blueprint.
 
 ## Run locally
 
-No package installation or build step is required.
-
 1. Clone the repository.
-2. Open a terminal in the project directory.
+2. Open the project folder.
 3. Start a local static server:
 
    ```bash
@@ -32,19 +29,23 @@ No package installation or build step is required.
 
 4. Visit [http://localhost:8000](http://localhost:8000).
 
-You can also open `index.html` directly in a browser, but a local server is recommended.
-
-## Demo login
-
-The interface includes a sample candidate account for trying the login flow. The credentials are displayed on the login screen itself.
+You can also open `index.html` directly, but a local server is more reliable.
 
 ## Important limitations
 
-- This is a practice/demo simulator, not an official JAMB examination platform.
-- Candidate records are stored in the browser's `localStorage`; this is not secure authentication and must not be used for real candidate data.
-- The question set is a small sample bank. Verify every question and answer before using it for serious exam preparation.
-- There is no server-side account system or protected exam backend.
+- Candidate profiles are stored in `localStorage` on the current browser. This is demo-only storage, not secure authentication.
+- Data is not synchronized between devices or browsers.
+- Question content and answer keys require subject-matter review before educational use.
+- The question set, timing and scoring are illustrative and should not be represented as an official JAMB examination.
+- No backend, administrator dashboard or remote result storage is included.
+
+## Technology
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Browser localStorage
 
 ## License
 
-No license has been specified in this repository. Ask the repository owner before reusing or redistributing the code.
+No license has been specified. Ask the repository owner before reusing or redistributing the code.
