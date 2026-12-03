@@ -781,24 +781,15 @@ function submitExam() {
   clearInterval(timerInterval);
   hideConfirm();
 
-  let correct = 0;
-  questions.forEach((q, i) => {
-    if (answers[i] === q.answer) correct++;
-  });
-  const wrong = answers.filter(
-    (a, i) => a !== null && a !== questions[i].answer,
-  ).length;
-  const unanswered = answers.filter((a) => a === null).length;
-  const total = Math.round(correct * 2.5);
-  const percent = Math.round((correct / 60) * 100);
+  const results = ExamUtils.calculateResults(questions, answers, 2.5);
 
   document.getElementById("result-message").textContent =
-    getPerformanceMessage(percent);
-  document.getElementById("r-total").textContent = total;
-  document.getElementById("r-correct").textContent = correct;
-  document.getElementById("r-wrong").textContent = wrong;
-  document.getElementById("r-unanswered").textContent = unanswered;
-  document.getElementById("r-percent").textContent = percent + "%";
+    getPerformanceMessage(results.percentage);
+  document.getElementById("r-total").textContent = results.totalPoints;
+  document.getElementById("r-correct").textContent = results.correct;
+  document.getElementById("r-wrong").textContent = results.wrong;
+  document.getElementById("r-unanswered").textContent = results.unanswered;
+  document.getElementById("r-percent").textContent = results.percentage + "%";
 
   document.getElementById("result-screen").classList.add("show");
 }
