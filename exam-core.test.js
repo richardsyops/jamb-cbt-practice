@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { createAttempt, restoreAttempt, createAttemptStorageKey, calculateResult, formatTime } = require("./exam-core.js");
 
 test("creates a clean attempt with one answer slot per question", () => {
@@ -52,4 +53,10 @@ test("uses separate session keys for different candidates without exposing their
 test("preserves half-point practice scores", () => {
   const result = calculateResult([{ answer: 0 }], [0], 2.5);
   assert.equal(result.total, 2.5);
+});
+
+test("score report includes an accessible performance feedback element", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /id="result-message"/);
+  assert.match(html, /aria-live="polite"/);
 });
