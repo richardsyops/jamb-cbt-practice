@@ -628,7 +628,7 @@ function startExam() {
 
 function startTimer() {
   timerInterval = setInterval(() => {
-    timeLeft--;
+    timeLeft = Math.max(0, timeLeft - 1);
     persistAttempt();
     updateTimerDisplay();
     if (timeLeft <= 0) {
