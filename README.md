@@ -4,6 +4,10 @@ A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScri
 
 ## Features
 
+- Resumes an in-progress practice attempt after a page refresh in the same browser tab.
+- Validates restored answer/flag state before reusing it.
+- Keeps the scoring calculation in a small tested core module.
+
 - 60 sample questions across English Language, Mathematics, Physics and Chemistry.
 - A two-hour countdown timer.
 - Previous/next question navigation and direct question selection.
