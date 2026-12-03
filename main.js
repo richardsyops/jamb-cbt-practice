@@ -604,7 +604,17 @@ function startExam() {
       currentCandidate?.centre || "CBT SIMULATOR";
     document.getElementById("subheader").style.display = "flex";
     document.getElementById("main").style.display = "grid";
-    const savedAttempt = ExamCore.restoreAttempt(sessionStorage.getItem(ATTEMPT_STORAGE_KEY), questions.length, EXAM_DURATION_SECONDS);
+    let savedState = null;
+    try {
+      savedState = sessionStorage.getItem(
+        ExamCore.createAttemptStorageKey(currentCandidate?.regNumber),
+      );
+    } catch (_) {}
+    const savedAttempt = ExamCore.restoreAttempt(
+      savedState,
+      questions.length,
+      EXAM_DURATION_SECONDS,
+    );
     answers = savedAttempt.answers;
     flagged = savedAttempt.flagged;
     currentQ = savedAttempt.currentQuestion;
@@ -644,8 +654,22 @@ function pad(n) {
 
 function persistAttempt(completed = false) {
   if (typeof sessionStorage === "undefined") return;
-  const state = { version: 1, answers, flagged, currentQuestion: currentQ, timeLeft, completed };
-  sessionStorage.setItem(ATTEMPT_STORAGE_KEY, JSON.stringify(state));
+  const state = {
+    version: 1,
+    answers,
+    flagged,
+    currentQuestion: currentQ,
+    timeLeft,
+    completed,
+  };
+  try {
+    sessionStorage.setItem(
+      ExamCore.createAttemptStorageKey(currentCandidate?.regNumber),
+      JSON.stringify(state),
+    );
+  } catch (_) {
+    // The exam remains usable if browser session storage is unavailable.
+  }
 }
 
 function renderQuestion() {
@@ -674,7 +698,13 @@ function renderQuestion() {
       if (answers[currentQ] === i) li.classList.add("selected");
     }
 
-    li.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    const letter = document.createElement("div");
+    letter.className = "opt-letter";
+    letter.textContent = letters[i];
+    const optionText = document.createElement("div");
+    optionText.className = "opt-text";
+    optionText.textContent = opt;
+    li.append(letter, optionText);
     if (!reviewing) li.onclick = () => selectAnswer(i);
     list.appendChild(li);
   });
