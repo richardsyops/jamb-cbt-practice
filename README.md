@@ -44,7 +44,15 @@ You can also open `index.html` directly in a browser, but a local server is reco
 
 The interface includes a sample candidate account for trying the login flow. The credentials are displayed on the login screen itself.
 
-## Offline use\n\nThe service worker caches the local app shell after the first successful visit on HTTPS or localhost. Open the app once while online before trying it offline. External resources, if added later, are not guaranteed to work offline.\n\n## Important limitations
+## Offline use
+
+The service worker caches the local app shell after the first successful visit on HTTPS or localhost. Open the app once while online before trying it offline. External resources, if added later, are not guaranteed to work offline.
+
+## Scoring
+
+The 60-question sample attempt is normalized to a maximum practice score of 400. This is an illustrative scoring model for this simulator, not an official JAMB result calculation or prediction.
+
+## Important limitations
 
 - This is a practice/demo simulator, not an official JAMB examination platform.
 - Candidate records are stored in the browser's `localStorage`; this is not secure authentication and must not be used for real candidate data.
