@@ -31,9 +31,18 @@ test("does not resume a completed attempt", () => {
   assert.deepEqual(restoreAttempt({version:1,answers:[1],flagged:[false],completed:true},1,60),createAttempt(1,60));
 });
 
-test("calculates correct, wrong, unanswered and weighted score", () => {
-  const result = calculateResult([{answer:0},{answer:1},{answer:2},{answer:3}],[0,0,null,3],2.5);
-  assert.deepEqual(result,{correct:2,wrong:1,unanswered:1,total:5,percent:50,questionCount:4,pointsPerQuestion:2.5});
+test("calculates a normalized 400-point practice score", () => {
+  const questions = Array.from({ length: 60 }, (_, index) => ({ answer: index % 4 }));
+  const answers = questions.map((question, index) => index < 30 ? question.answer : null);
+  const result = calculateResult(questions, answers, 400);
+  assert.deepEqual(result,{correct:30,wrong:0,unanswered:30,total:200,percent:50,questionCount:60,maxScore:400});
+});
+
+test("a perfect 60-question attempt reaches the 400-point practice maximum", () => {
+  const questions = Array.from({ length: 60 }, (_, index) => ({ answer: index % 4 }));
+  const result = calculateResult(questions, questions.map(question => question.answer));
+  assert.equal(result.total, 400);
+  assert.equal(result.percent, 100);
 });
 
 test("formats timer boundaries without negative values", () => {
@@ -50,9 +59,8 @@ test("uses separate session keys for different candidates without exposing their
   assert.ok(!first.includes("7654321"));
 });
 
-test("preserves half-point practice scores", () => {
-  const result = calculateResult([{ answer: 0 }], [0], 2.5);
-  assert.equal(result.total, 2.5);
+test("rejects invalid maximum scores", () => {
+  assert.throws(() => calculateResult([{ answer: 0 }], [0], -1), TypeError);
 });
 
 test("score report includes an accessible performance feedback element", () => {
