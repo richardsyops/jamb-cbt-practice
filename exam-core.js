@@ -21,9 +21,9 @@
       return fallback;
     }
   }
-  function calculateResult(questions, answers, pointsPerQuestion = 2.5) {
+  function calculateResult(questions, answers, maxScore = 400) {
     if (!Array.isArray(questions) || !Array.isArray(answers) || questions.length !== answers.length) throw new TypeError("Questions and answers must be arrays of equal length");
-    if (!Number.isFinite(pointsPerQuestion) || pointsPerQuestion < 0) throw new TypeError("pointsPerQuestion must be a non-negative number");
+    if (!Number.isFinite(maxScore) || maxScore < 0) throw new TypeError("maxScore must be a non-negative number");
     let correct = 0, wrong = 0, unanswered = 0;
     questions.forEach((question, index) => {
       const answer = answers[index];
@@ -31,9 +31,9 @@
       else if (answer === question.answer) correct++;
       else wrong++;
     });
-    const total = Number((correct * pointsPerQuestion).toFixed(1));
+    const total = questions.length ? Math.round((correct / questions.length) * maxScore) : 0;
     const percent = questions.length ? Math.round((correct / questions.length) * 100) : 0;
-    return { correct, wrong, unanswered, total, percent, questionCount: questions.length, pointsPerQuestion };
+    return { correct, wrong, unanswered, total, percent, questionCount: questions.length, maxScore };
   }
   function createAttemptStorageKey(candidateId) {
     const value = String(candidateId || "guest").trim().toUpperCase();
