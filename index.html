@@ -3,26 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JAMB CBT Simulator</title>
+    <title>UTME Practice Simulator — Independent Demo</title>
+    <meta name="description" content="An independent UTME practice simulator. Not an official JAMB service.">
+    <meta name="theme-color" content="#101a30">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div id="login-screen">
       <div class="login-logo">
-        <h1>JAMB</h1>
-        <p>JOINT ADMISSIONS AND MATRICULATION BOARD</p>
+        <h1>UTME</h1>
+        <p>INDEPENDENT PRACTICE SIMULATOR · NOT AN OFFICIAL JAMB SERVICE</p>
       </div>
       <div class="login-subtitle">
-        UNIFIED TERTIARY MATRICULATION EXAMINATION — CBT
+        UNIFIED TERTIARY MATRICULATION EXAMINATION — PRACTICE CBT
       </div>
       <div class="login-card">
-        <div class="login-badge">UTME CANDIDATE PORTAL</div>
+        <div class="login-badge">PRACTICE CANDIDATE</div>
         <h3 id="auth-title">Candidate Login</h3>
         <div class="login-desc" id="auth-desc">
           Enter your registration details to begin your practice CBT session.
         </div>
         <div class="login-highlights">
-          <span>✓ Official-style interface</span>
+          <span>✓ Independent practice environment</span>
           <span>✓ 60 timed questions</span>
           <span>✓ Review &amp; flag options</span>
         </div>
@@ -240,11 +244,12 @@
     </div>
     <div id="result-screen">
       <div class="result-card">
-        <div class="r-logo">JAMB</div>
+        <div class="r-logo">UTME</div>
         <h2>UTME Score Report</h2>
+        <p id="result-message" class="result-message" role="status" aria-live="polite"></p>
         <div class="score-circle">
           <div class="big-score" id="r-total">—</div>
-          <div class="score-label">TOTAL SCORE</div>
+          <div class="score-label">TOTAL PRACTICE SCORE / 400</div>
         </div>
         <div class="result-breakdown">
           <div class="rb-item green">
@@ -274,6 +279,7 @@
         </div>
       </div>
     </div>
+    <script src="exam-core.js"></script>
     <script src="main.js"></script>
   </body>
 </html>

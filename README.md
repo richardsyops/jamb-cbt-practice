@@ -4,12 +4,18 @@ A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScri
 
 ## Features
 
+- Resumes an in-progress practice attempt after a page refresh in the same browser tab.
+- Validates restored answer/flag state before reusing it.
+- Keeps the scoring calculation in a small tested core module.
+
 - 60 sample questions across English Language, Mathematics, Physics and Chemistry.
-- A two-hour countdown timer.
+- A two-hour countdown timer with session-scoped attempt restoration.
 - Previous/next question navigation and direct question selection.
 - Answer selection, question flagging and review navigation.
 - Candidate registration and login-style screens.
 - Browser-based storage for demo candidate profiles.
+- Resumable practice attempts within the current browser tab session.
+- Installable app shell with offline caching after the first successful online load.
 
 ## Technology
 
@@ -37,6 +43,14 @@ You can also open `index.html` directly in a browser, but a local server is reco
 ## Demo login
 
 The interface includes a sample candidate account for trying the login flow. The credentials are displayed on the login screen itself.
+
+## Offline use
+
+The service worker caches the local app shell after the first successful visit on HTTPS or localhost. Open the app once while online before trying it offline. External resources, if added later, are not guaranteed to work offline.
+
+## Scoring
+
+The 60-question sample attempt is normalized to a maximum practice score of 400. This is an illustrative scoring model for this simulator, not an official JAMB result calculation or prediction.
 
 ## Important limitations
 

@@ -1,0 +1,18 @@
+{
+  "name": "UTME Practice Simulator",
+  "short_name": "UTME Practice",
+  "description": "Independent UTME practice simulator. Not an official JAMB service.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101a30",
+  "theme_color": "#101a30",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

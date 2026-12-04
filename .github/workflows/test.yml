@@ -1,0 +1,22 @@
+name: CBT core tests
+
+on:
+  push:
+    branches: [main, feat/resumable-attempts-and-score-core]
+  pull_request:
+    branches: [main]
+
+jobs:
+  exam-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check simulator script syntax
+        run: |
+          node --check main.js
+          node --check sw.js
+      - name: Run exam state and scoring tests
+        run: node --test exam-core.test.js

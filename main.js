@@ -426,8 +426,8 @@ const questions = [
 ];
 
 let currentQ = 0;
-let answers = new Array(60).fill(null);
-let flagged = new Array(60).fill(false);
+let answers = new Array(questions.length).fill(null);
+let flagged = new Array(questions.length).fill(false);
 let timeLeft = 7200;
 let timerInterval = null;
 let examStarted = false;
@@ -437,6 +437,7 @@ let authMode = "login";
 let registeredUsers = [];
 
 const USERS_STORAGE_KEY = "jamb-cbt-users";
+const EXAM_DURATION_SECONDS = 7200;
 const DEMO_USER = {
   name: "DEMO CANDIDATE",
   regNumber: "21/7654321EF",
@@ -462,8 +463,12 @@ function loadUsers() {
 }
 
 function saveUsers() {
-  if (typeof window !== "undefined" && window.localStorage) {
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+  try {
+    if (typeof window === "undefined") return false;
+    window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+    return true;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -602,7 +607,24 @@ function startExam() {
       currentCandidate?.centre || "CBT SIMULATOR";
     document.getElementById("subheader").style.display = "flex";
     document.getElementById("main").style.display = "grid";
+    let savedState = null;
+    try {
+      savedState = sessionStorage.getItem(
+        ExamCore.createAttemptStorageKey(currentCandidate?.regNumber),
+      );
+    } catch (_) {}
+    const savedAttempt = ExamCore.restoreAttempt(
+      savedState,
+      questions.length,
+      EXAM_DURATION_SECONDS,
+    );
+    answers = savedAttempt.answers;
+    flagged = savedAttempt.flagged;
+    currentQ = savedAttempt.currentQuestion;
+    timeLeft = savedAttempt.timeLeft;
     examStarted = true;
+    reviewing = false;
+    persistAttempt();
     buildGrid();
     renderQuestion();
     startTimer();
@@ -611,7 +633,8 @@ function startExam() {
 
 function startTimer() {
   timerInterval = setInterval(() => {
-    timeLeft--;
+    timeLeft = Math.max(0, timeLeft - 1);
+    persistAttempt();
     updateTimerDisplay();
     if (timeLeft <= 0) {
       clearInterval(timerInterval);
@@ -621,10 +644,7 @@ function startTimer() {
 }
 
 function updateTimerDisplay() {
-  const h = Math.floor(timeLeft / 3600);
-  const m = Math.floor((timeLeft % 3600) / 60);
-  const s = timeLeft % 60;
-  const display = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  const display = ExamCore.formatTime(timeLeft);
   const el = document.getElementById("timer-display");
   el.textContent = display;
   el.className = "";
@@ -636,10 +656,30 @@ function pad(n) {
   return n.toString().padStart(2, "0");
 }
 
+function persistAttempt(completed = false) {
+  const state = {
+    version: 1,
+    answers,
+    flagged,
+    currentQuestion: currentQ,
+    timeLeft,
+    completed,
+  };
+  try {
+    if (typeof window === "undefined") return;
+    window.sessionStorage.setItem(
+      ExamCore.createAttemptStorageKey(currentCandidate?.regNumber),
+      JSON.stringify(state),
+    );
+  } catch (_) {
+    // The exam remains usable if browser session storage is unavailable.
+  }
+}
+
 function renderQuestion() {
   const q = questions[currentQ];
   document.getElementById("q-counter").textContent =
-    `Question ${currentQ + 1} of 60`;
+    `Question ${currentQ + 1} of ${questions.length}`;
   document.getElementById("q-subject-badge").textContent = subjects[q.subject];
   document.getElementById("current-subject-header").textContent =
     subjects[q.subject].toUpperCase();
@@ -662,7 +702,13 @@ function renderQuestion() {
       if (answers[currentQ] === i) li.classList.add("selected");
     }
 
-    li.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    const letter = document.createElement("div");
+    letter.className = "opt-letter";
+    letter.textContent = letters[i];
+    const optionText = document.createElement("div");
+    optionText.className = "opt-text";
+    optionText.textContent = opt;
+    li.append(letter, optionText);
     if (!reviewing) li.onclick = () => selectAnswer(i);
     list.appendChild(li);
   });
@@ -677,12 +723,14 @@ function renderQuestion() {
 
 function selectAnswer(i) {
   answers[currentQ] = i;
+  persistAttempt();
   renderQuestion();
   updateStats();
 }
 
 function toggleFlag() {
   flagged[currentQ] = !flagged[currentQ];
+  persistAttempt();
   renderQuestion();
   updateStats();
 }
@@ -690,45 +738,46 @@ function toggleFlag() {
 function prevQuestion() {
   if (currentQ > 0) {
     currentQ--;
+    persistAttempt();
     renderQuestion();
   }
 }
 
 function nextQuestion() {
-  if (currentQ < 59) {
+  if (currentQ < questions.length - 1) {
     currentQ++;
+    persistAttempt();
     renderQuestion();
   }
 }
 
 function jumpToSubject(idx) {
-  const start = [0, 15, 30, 45][idx];
+  const start = questions.findIndex(question => question.subject === idx);
+  if (start < 0) return;
   currentQ = start;
+  persistAttempt();
   renderQuestion();
 }
 
 function updateSubjectTabs() {
   const tabs = document.querySelectorAll(".subject-tab");
-  const subjectStarts = [0, 15, 30, 45];
+  const activeSubject = questions[currentQ]?.subject;
   tabs.forEach((tab, i) => {
-    tab.classList.toggle(
-      "active",
-      currentQ >= subjectStarts[i] &&
-        (i === 3 || currentQ < subjectStarts[i + 1]),
-    );
+    tab.classList.toggle("active", i === activeSubject);
   });
 }
 
 function buildGrid() {
   const grid = document.getElementById("q-grid");
   grid.innerHTML = "";
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < questions.length; i++) {
     const b = document.createElement("div");
     b.className = "q-bubble";
     b.id = `bubble-${i}`;
     b.textContent = i + 1;
     b.onclick = () => {
       currentQ = i;
+      persistAttempt();
       renderQuestion();
     };
     grid.appendChild(b);
@@ -736,7 +785,7 @@ function buildGrid() {
 }
 
 function updateGrid() {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < questions.length; i++) {
     const b = document.getElementById(`bubble-${i}`);
     if (!b) continue;
     b.className = "q-bubble";
@@ -751,7 +800,7 @@ function updateStats() {
   const flag = flagged.filter((f) => f).length;
   document.getElementById("stat-answered").textContent = ans;
   document.getElementById("stat-flagged").textContent = flag;
-  document.getElementById("stat-remaining").textContent = 60 - ans;
+  document.getElementById("stat-remaining").textContent = questions.length - ans;
 }
 
 function showConfirm() {
@@ -781,24 +830,16 @@ function submitExam() {
   clearInterval(timerInterval);
   hideConfirm();
 
-  let correct = 0;
-  questions.forEach((q, i) => {
-    if (answers[i] === q.answer) correct++;
-  });
-  const wrong = answers.filter(
-    (a, i) => a !== null && a !== questions[i].answer,
-  ).length;
-  const unanswered = answers.filter((a) => a === null).length;
-  const total = Math.round(correct * 2.5);
-  const percent = Math.round((correct / 60) * 100);
+  const result = ExamCore.calculateResult(questions, answers, 400);
+  persistAttempt(true);
 
   document.getElementById("result-message").textContent =
-    getPerformanceMessage(percent);
-  document.getElementById("r-total").textContent = total;
-  document.getElementById("r-correct").textContent = correct;
-  document.getElementById("r-wrong").textContent = wrong;
-  document.getElementById("r-unanswered").textContent = unanswered;
-  document.getElementById("r-percent").textContent = percent + "%";
+    getPerformanceMessage(result.percent);
+  document.getElementById("r-total").textContent = result.total;
+  document.getElementById("r-correct").textContent = result.correct;
+  document.getElementById("r-wrong").textContent = result.wrong;
+  document.getElementById("r-unanswered").textContent = result.unanswered;
+  document.getElementById("r-percent").textContent = result.percent + "%";
 
   document.getElementById("result-screen").classList.add("show");
 }
@@ -836,3 +877,9 @@ loadUsers();
 setAuthMode("login");
 document.addEventListener("keydown", handleKeyboardInput);
 updateStats();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Offline support could not be enabled:", error);
+  });
+}
