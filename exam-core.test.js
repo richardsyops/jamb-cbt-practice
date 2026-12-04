@@ -67,6 +67,8 @@ test("score report includes an accessible performance feedback element", () => {
   const html = fs.readFileSync("index.html", "utf8");
   assert.match(html, /id="result-message"/);
   assert.match(html, /aria-live="polite"/);
+  assert.match(html, /TOTAL PRACTICE SCORE \/ 400/);
+  assert.match(html, /<div class="r-logo">UTME<\/div>/);
 });
 
 test("question bank contains 60 questions with 15 per subject and four options each", () => {
