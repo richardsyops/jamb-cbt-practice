@@ -830,7 +830,7 @@ function submitExam() {
   clearInterval(timerInterval);
   hideConfirm();
 
-  const result = ExamCore.calculateResult(questions, answers, 2.5);
+  const result = ExamCore.calculateResult(questions, answers, 400);
   persistAttempt(true);
 
   document.getElementById("result-message").textContent =
