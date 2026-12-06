@@ -7,6 +7,7 @@ A browser-based CBT practice interface built with HTML, CSS and vanilla JavaScri
 - Resumes an in-progress practice attempt after a page refresh in the same browser tab.
 - Validates restored answer/flag state before reusing it.
 - Keeps the scoring calculation in a small tested core module.
+- Checks the question bank for duplicate questions/options, missing fields, invalid answer indexes and subject-count drift.
 
 - 60 sample questions across English Language, Mathematics, Physics and Chemistry.
 - A two-hour countdown timer with session-scoped attempt restoration.
@@ -47,6 +48,16 @@ The interface includes a sample candidate account for trying the login flow. The
 ## Offline use
 
 The service worker caches the local app shell after the first successful visit on HTTPS or localhost. Open the app once while online before trying it offline. External resources, if added later, are not guaranteed to work offline.
+
+## Question bank checks
+
+Run the integrity checker before adding or editing questions:
+
+```bash
+node check-question-bank.cjs
+```
+
+It verifies that the current sample bank contains 60 questions, 15 per subject, four distinct non-empty options per question, no duplicate question text and a valid correct-answer index. This is a structural check only; it does not establish that the questions or answers are academically correct. A subject-matter review is still required.
 
 ## Scoring
 
