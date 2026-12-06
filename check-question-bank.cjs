@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const source = fs.readFileSync("main.js", "utf8");
-const blocks = [...source.matchAll(/\{\s*subject:\s*(\d+),\s*text:\s*"((?:\\\\.|[^"\\\\])*)",\s*options:\s*\[([\s\S]*?)\],\s*answer:\s*(\d+),?\s*\}/g)];
+const blocks = [...source.matchAll(/\{\s*subject:\s*(\d+),\s*text:\s*"([^"]*)",\s*options:\s*\[([\s\S]*?)\],\s*answer:\s*(\d+),?\s*\}/g)];
 
 const errors = [];
 const expectedSubjects = [15, 15, 15, 15];
@@ -14,10 +14,8 @@ const subjectCounts = [0, 0, 0, 0];
 blocks.forEach((match, index) => {
   const number = index + 1;
   const subject = Number(match[1]);
-  const question = match[2].replace(/\\\\(["\\\\])/g, "$1").trim();
-  const optionSource = match[3];
-  const options = [...optionSource.matchAll(/"((?:\\\\.|[^"\\\\])*)"/g)]
-    .map(option => option[1].replace(/\\\\(["\\\\])/g, "$1").trim());
+  const question = match[2].trim();
+  const options = [...match[3].matchAll(/"([^"]*)"/g)].map(option => option[1].trim());
   const answer = Number(match[4]);
 
   if (!Number.isInteger(subject) || subject < 0 || subject > 3) {
